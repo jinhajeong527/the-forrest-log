@@ -9,30 +9,20 @@ Give generated pose cards identical frame dimensions, text placement, and illust
 
 ## Background Knowledge
 
-The generator already supplies docs/design-references/card-template.png to images.edit() as a reference. The model redraws the full card, including its frame and labels, so the reference does not enforce identical output geometry. Deterministic composition reuses the same frame pixels and renders labels from JSON.
+The original generator uses the template as a reference and redraws the frame and labels. For this batch, Codex generated the practitioner illustrations. The local composition script reused the same template PNG and rendered the English and Sanskrit labels and numbers from JSON.
 
 ## Acceptance Criteria
 
 - [ ] Inspect the existing template's background and illustration area. Review the proposed layer order and code before implementation.
 - [x] Define fixed output dimensions, frame placement, illustration bounds, and label positions based on the existing template.
 - [x] Render English/Sanskrit names and numbering from JSON. Reduce the label font size for longer names.
-- [ ] Keep gpt-image-1.5 and revise generation to produce the practitioner illustration for the fixed template. Prototype composition with existing usable assets first.
+- [x] Generate standalone practitioner illustrations and compose them with the fixed template.
 - [ ] Review 2–3 representative samples for matching frames, legible labels, complete poses, background integration, and consistent margins.
 - [ ] Save prototype outputs separately and preserve existing published images until approval.
 
 ## Progress
 
-- Composed six WebP cards using the fixed frame and JSON labels. Added the latest three to `public/pose-images/` for Warrior Pose II, Intense Leg Stretch Pose C, and Extended Triangle Pose.
-- Verified the three paths with `pose:sync-images --dry-run`. After the development project resumed, synced the three URLs and verified all three values by reading the database again.
-- Pending browser checks in the development Pose Library and log picker. All three image URLs returned HTTP 404 in production. Deploy the image files before syncing production, then verify the pose cache has refreshed.
-
-## Scope
-
-Template preparation, illustration generation, and WebP composition. Further model comparisons, bulk generation, and pose-anatomy corrections will be separate work.
-
-## Files to Review
-
-- scripts/generate-pose-images.ts
-- scripts/forrest-poses.json
-- docs/design-references/card-template.png
-- scripts/import-pose-images.ts
+- Added 14 WebP cards for existing poses. The latest eight are Eagle, Fish, Bow, Half Chair, Camel, Dancer, Humble Warrior, and Easy Boat.
+- Used `compose-pose-card-sample.cjs` locally for composition. The existing API image generator was unchanged. `sync-pose-images.ts` updates the URLs for named poses.
+- Synced all 14 URLs to the development database and verified them by reading back the stored values. Browser checks in the Pose Library and log picker are pending.
+- Deploy the WebPs before syncing production, then verify the pose cache has refreshed.
