@@ -6,11 +6,14 @@
  *
  * Usage:
  *   pnpm pose:sync-images
+ *   pnpm pose:sync-images --dry-run "Half Moon Pose" "Side Plank Pose"
+ *   pnpm pose:sync-images "Half Moon Pose" "Side Plank Pose"
  */
 
 import "dotenv/config";
 import * as fs from "fs";
 import * as path from "path";
+import { parseArgs } from "node:util";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/lib/generated/prisma/client";
 
@@ -37,6 +40,50 @@ async function main() {
   const poseEntries: PoseEntry[] = JSON.parse(
     fs.readFileSync(POSES_JSON, "utf-8")
   );
+
+  const { values, positionals: poseNames } = parseArgs({
+    allowPositionals: true,
+    options: { "dry-run": { type: "boolean" } },
+  });
+
+  if (values["dry-run"] && poseNames.length === 0) {
+    throw new Error("Specify at least one pose name for --dry-run.");
+  }
+
+  if (poseNames.length > 0) {
+    const updates = [...new Set(poseNames)].map((name) => {
+      const matches = poseEntries
+        .map((entry, index) => ({ entry, index }))
+        .filter(({ entry }) => entry.name === name);
+      if (matches.length !== 1) {
+        throw new Error(`Expected one JSON entry for "${name}", found ${matches.length}.`);
+      }
+      const filename = `${matches[0].index + 1}-${toSlug(name)}.webp`;
+      if (!fs.existsSync(path.join(IMAGES_DIR, filename))) {
+        throw new Error(`Missing image: ${filename}`);
+      }
+      return { name, imageUrl: `/pose-images/${filename}` };
+    });
+
+    if (values["dry-run"]) {
+      console.table(updates);
+      return;
+    }
+
+    await prisma.$transaction(async (tx) => {
+      for (const { name, imageUrl } of updates) {
+        const { count } = await tx.pose.updateMany({
+          where: { name },
+          data: { imageUrl },
+        });
+        if (count !== 1) {
+          throw new Error(`Expected one database row for "${name}", found ${count}.`);
+        }
+      }
+    });
+    console.table(updates);
+    return;
+  }
 
   let withImage = 0;
   let withoutImage = 0;
