@@ -1,7 +1,9 @@
 # Story 09: Tarot card pose image generation via OpenAI
 
 **Epic:** epic-02-pose-library
-**Status:** in progress
+**Status:** superseded by [Story 22](story-22-fixed-pose-card-template.md)
+
+The original generator and import commands were retired. See the README for the current hand-drawn card workflow.
 
 ## Goal
 

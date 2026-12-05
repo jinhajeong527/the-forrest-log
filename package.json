@@ -9,8 +9,6 @@
     "lint": "eslint",
     "db:migrate": "dotenvx run -f .env -- prisma migrate deploy && prisma generate",
     "db:seed": "tsx prisma/seed.ts",
-    "pose:import": "tsx scripts/import-pose-images.ts",
-    "pose:generate": "dotenvx run -f .env -- tsx scripts/generate-pose-images.ts",
     "pose:sync-images": "dotenvx run -f .env -- tsx scripts/sync-pose-images.ts"
   },
   "dependencies": {

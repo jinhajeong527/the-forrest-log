@@ -175,7 +175,7 @@ Each pose card displays the following:
 297 Forrest Yoga poses seeded from `scripts/forrest-poses.json`, each with:
 - English name and Sanskrit name
 - One or more categories (auto-assigned via `scripts/assign-categories.ts`)
-- Tarot card illustration generated via OpenAI `gpt-image-1.5` (`scripts/generate-pose-images.ts`)
+- Hand-drawn pose card composed from an illustration and the shared frame (`scripts/compose-hand-drawn-pose-card.cjs`)
 
 ---
 
