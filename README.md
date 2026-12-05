@@ -78,12 +78,13 @@ pnpm db:migrate
 pnpm db:seed
 ```
 
-To generate pose images (requires OpenAI API key):
+To compose a pose card from a transparent character PNG, pass the pose number from the JSON list.
 
 ```bash
-OPENAI_API_KEY=your_key pnpm pose:generate
-pnpm pose:import --input <generated-images-dir>
+node scripts/compose-hand-drawn-pose-card.cjs ./tree-character.png 31
 ```
+
+Review the WebP in `output/pose-character-sample/` and copy it to the corresponding filename in `public/pose-images/`. When a pose needs a new image URL, preview it with `pnpm pose:sync-images --dry-run "Tree Pose"` before running the same command without `--dry-run`.
 
 ---
 
@@ -122,5 +123,4 @@ public/
 | `pnpm build` | Production build |
 | `pnpm db:migrate` | Apply Prisma migrations |
 | `pnpm db:seed` | Seed pose data |
-| `pnpm pose:generate` | Generate pose images via OpenAI |
-| `pnpm pose:import` | Import generated images into `public/pose-images/` |
+| `pnpm pose:sync-images "Pose Name"` | Update the image URL for the named pose |
