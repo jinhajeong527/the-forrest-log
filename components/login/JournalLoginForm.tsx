@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useTransition } from "react";
+import { cn } from "@/lib/utils";
+import { journalFieldClass, journalLabelClass } from "@/components/common/journal-form-styles";
 import { ForrestButton } from "@/components/common/ForrestButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,26 +15,17 @@ export default function JournalLoginForm() {
   const [isGooglePending, startGoogleTransition] = useTransition();
 
   return (
-    <div className="relative flex flex-col justify-center px-8 py-12 h-full">
-      {/* Heading */}
-      <div className="flex items-center gap-2 mb-8">
-        <div className="flex-1 h-px bg-border/50" />
-        <div className="flex items-center gap-1.5">
-          <span className="text-muted-foreground text-xs opacity-60">✦</span>
-          <h2 className="font-cormorant italic text-foreground text-2xl tracking-wide">
-            Log In
-          </h2>
-          <span className="text-muted-foreground text-xs opacity-60">✦</span>
-        </div>
-        <div className="flex-1 h-px bg-border/50" />
-      </div>
+    <div className="relative flex flex-col justify-center h-full px-6 py-8 md:px-8 md:py-12">
+      <h2 className="mb-6 font-cormorant text-3xl leading-none font-bold text-[var(--login-ink)]">
+        Log In
+      </h2>
 
       {/* Form */}
       <form action={submitAction} noValidate className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor="email"
-            className="font-cormorant text-foreground text-sm tracking-wide"
+            className={journalLabelClass}
           >
             Email
           </Label>
@@ -42,14 +35,14 @@ export default function JournalLoginForm() {
             name="email"
             autoComplete="email"
             required
-            className="bg-transparent focus-visible:ring-primary/40 rounded-none border-x-0 border-t-0 px-0 shadow-none font-cormorant text-base"
+            className={cn(journalFieldClass, "h-10")}
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor="password"
-            className="font-cormorant text-foreground text-sm tracking-wide"
+            className={journalLabelClass}
           >
             Password
           </Label>
@@ -59,7 +52,7 @@ export default function JournalLoginForm() {
             name="password"
             autoComplete="current-password"
             required
-            className="bg-transparent focus-visible:ring-primary/40 rounded-none border-x-0 border-t-0 px-0 shadow-none font-cormorant text-base"
+            className={cn(journalFieldClass, "h-10")}
           />
         </div>
 
@@ -73,7 +66,7 @@ export default function JournalLoginForm() {
         <ForrestButton
           type="submit"
           disabled={isPending}
-          className="mt-2 w-full italic text-lg"
+          className="mt-2 w-full rounded-lg text-lg font-semibold"
         >
           {isPending ? "Entering…" : "Enter the Log"}
         </ForrestButton>
@@ -81,11 +74,11 @@ export default function JournalLoginForm() {
 
       {/* Divider */}
       <div className="flex items-center gap-3 my-5">
-        <div className="flex-1 h-px bg-border/50" />
+        <div className="flex-1 h-px bg-[var(--login-rule)]" />
         <span className="font-cormorant italic text-muted-foreground text-xs">
           Or log in with Google
         </span>
-        <div className="flex-1 h-px bg-border/50" />
+        <div className="flex-1 h-px bg-[var(--login-rule)]" />
       </div>
 
       {/* Google button */}
@@ -94,7 +87,7 @@ export default function JournalLoginForm() {
         variant="outline"
         disabled={isGooglePending}
         onClick={() => startGoogleTransition(() => loginWithGoogle())}
-        className="w-full gap-2 text-base"
+        className="w-full gap-2 rounded-lg border-[var(--login-rule)] text-base"
       >
         <svg viewBox="0 0 24 24" className="w-4 h-4 flex-shrink-0" aria-hidden="true">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>

@@ -3,6 +3,7 @@
 import { useState, useEffect, useActionState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { journalFieldClass, journalLabelClass } from "@/components/common/journal-form-styles";
 import { ForrestButton } from "@/components/common/ForrestButton";
 import { PanelHeader } from "@/components/common/PanelHeader";
 import { Calendar } from "@/components/ui/calendar";
@@ -69,72 +70,20 @@ function PoseCardSlot({
       onClick={onClick}
       aria-label={pose ? `Change peak pose: ${pose.name}` : "Select peak pose"}
       className={cn(
-        "relative aspect-[2/3] w-full overflow-hidden rounded-sm",
-        "border border-foreground/20 transition-all duration-300",
-        "hover:border-primary/50 hover:shadow-[0_4px_16px_oklch(0.30_0.05_45/0.15)]",
+        journalFieldClass,
+        "flex w-full items-center gap-3 p-2.5 text-left transition-colors hover:border-primary",
         !pose && "border-dashed"
       )}
     >
-      {/* Corner ornaments */}
-      {(
-        [
-          "top-1.5 left-1.5",
-          "top-1.5 right-1.5 rotate-90",
-          "bottom-1.5 right-1.5 rotate-180",
-          "bottom-1.5 left-1.5 -rotate-90",
-        ] as const
-      ).map((pos, i) => (
-        <svg
-          key={i}
-          className={`absolute ${pos} text-foreground/25`}
-          width="8"
-          height="8"
-          viewBox="0 0 10 10"
-          fill="none"
-          aria-hidden
-        >
-          <path d="M1 9 L1 1 L9 1" stroke="currentColor" strokeWidth="1" fill="none" />
-        </svg>
-      ))}
-
-      <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-[oklch(0.95_0.018_78)]">
-        {/* Image area */}
-        <div className="relative flex-1 w-full">
-          {pose?.imageUrl ? (
-            <Image
-              src={pose.imageUrl}
-              alt={pose.name}
-              fill
-              unoptimized
-              sizes="112px"
-              className="object-contain"
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <svg
-                className="text-foreground/15 w-10 h-14"
-                viewBox="0 0 48 60"
-                fill="none"
-                aria-hidden
-              >
-                <path d="M24 54 L24 32" stroke="currentColor" strokeWidth="2" />
-                <path
-                  d="M24 32 C24 32,13 23,15 12 C17 3,24 1,24 1 C24 1,31 3,33 12 C35 23,24 32,24 32Z"
-                  fill="currentColor"
-                  opacity="0.4"
-                />
-              </svg>
-            </div>
-          )}
-        </div>
-
-        {/* Label */}
-        <div className="w-full pt-1.5 text-center border-t border-foreground/12">
-          <p className="font-cormorant italic text-foreground/60 text-xs tracking-wide leading-tight">
-            {pose ? pose.name : "Select pose"}
-          </p>
-        </div>
-      </div>
+      {pose?.imageUrl && (
+        <span className="relative h-16 w-12 shrink-0">
+          <Image src={pose.imageUrl} alt="" fill unoptimized sizes="48px" className="object-contain" />
+        </span>
+      )}
+      <span className="min-w-0 break-words font-semibold">
+        {pose ? pose.name : "Select pose"}
+        {pose && <span className="block text-sm font-normal text-primary">Change pose</span>}
+      </span>
     </button>
   );
 }
@@ -260,7 +209,7 @@ export default function PracticeLogForm({
         />
 
         {/* Form body — scrollable */}
-        <div className="flex-1 overflow-y-auto scrollbar-none px-8 py-6">
+        <div className="flex-1 overflow-y-auto scrollbar-none px-4 py-6 sm:px-8">
           {/* Hidden inputs */}
           {mode === "edit" && defaultValues?.id && (
             <input type="hidden" name="id" value={defaultValues.id} />
@@ -287,133 +236,122 @@ export default function PracticeLogForm({
             />
           )}
 
-          {/* Main layout: left fields + right pose card */}
-          <div className="relative pr-48">
-            {/* Pose card — floated top-right within padding zone */}
-            <div className="absolute top-0 right-0 w-40">
+          <div className="flex flex-col gap-6">
+            {/* Date */}
+            <div className="flex flex-col gap-1">
+              <label className={journalLabelClass}>
+                Date
+              </label>
+              <input type="hidden" name="date" value={toDateInputValue(selectedDate)} />
+              <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(journalFieldClass, "min-h-10 text-left")}
+                  >
+                    {selectedDate.toLocaleDateString("en-US", {
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => {
+                      if (date) {
+                        setSelectedDate(date);
+                        setDatePickerOpen(false);
+                      }
+                    }}
+                    autoFocus
+                  />
+                </PopoverContent>
+              </Popover>
+              {state.errors?.date && (
+                <p className="text-xs text-destructive">{state.errors.date[0]}</p>
+              )}
+            </div>
+
+            {/* Theme */}
+            <div className="flex flex-col gap-1">
+              <label className={journalLabelClass}>
+                Class Theme
+              </label>
+              <input
+                type="text"
+                name="theme"
+                placeholder="e.g. Deepening Backbends"
+                defaultValue={defaultValues?.theme ?? ""}
+                className={cn(journalFieldClass, "h-10 placeholder:text-muted-foreground")}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <span className={journalLabelClass}>Peak Pose</span>
               <PoseCardSlot pose={selectedPose} onClick={() => setPickerOpen(true)} />
             </div>
 
-            <div className="flex flex-col gap-6">
-              {/* Date */}
-              <div className="flex flex-col gap-1">
-                <label className="font-cormorant italic text-sm text-muted-foreground">
-                  Date
-                </label>
-                <input type="hidden" name="date" value={toDateInputValue(selectedDate)} />
-                <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
-                  <PopoverTrigger asChild>
+            {/* Props */}
+            <div className="flex flex-col gap-3">
+              <label className={journalLabelClass}>
+                Props
+              </label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {PROP_ORDER.map((prop) => {
+                  const isSelected = selectedProps.includes(prop);
+                  return (
                     <button
+                      key={prop}
                       type="button"
-                      className="bg-transparent border-b border-foreground/20 pb-2 font-cormorant text-lg text-foreground text-left focus:outline-none focus:border-primary transition-colors"
+                      onClick={() => toggleProp(prop)}
+                      aria-label={PROP_LABELS[prop]}
+                      aria-pressed={isSelected}
+                      className={cn(
+                        "flex min-w-0 flex-col items-center gap-1 rounded-lg border px-2 py-1.5 text-[#60391d] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                        isSelected ? "border-primary bg-[#ffe6ba]" : "border-border bg-[#fff7e9] hover:border-primary/60"
+                      )}
                     >
-                      {selectedDate.toLocaleDateString("en-US", {
-                        month: "long",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
+                      <PropSvg prop={prop} />
+                      <span className="text-center text-xs font-medium">
+                        {PROP_LABELS[prop]}
+                      </span>
                     </button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={selectedDate}
-                      onSelect={(date) => {
-                        if (date) {
-                          setSelectedDate(date);
-                          setDatePickerOpen(false);
-                        }
-                      }}
-                      autoFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-                {state.errors?.date && (
-                  <p className="text-xs text-destructive">{state.errors.date[0]}</p>
-                )}
+                  );
+                })}
               </div>
+            </div>
 
-              {/* Theme */}
-              <div className="flex flex-col gap-1">
-                <label className="font-cormorant italic text-sm text-muted-foreground">
-                  Class Theme
-                </label>
-                <input
-                  type="text"
-                  name="theme"
-                  placeholder="e.g. Deepening Backbends"
-                  defaultValue={defaultValues?.theme ?? ""}
-                  className="bg-transparent border-b border-foreground/20 pb-2 font-cormorant text-lg text-foreground placeholder:text-foreground/30 focus:outline-none focus:border-primary transition-colors"
-                />
-              </div>
+            {/* Condition Before */}
+            <div className="flex flex-col gap-2">
+              <label className={journalLabelClass}>
+                Condition Before
+              </label>
+              <StarRating value={conditionBefore} onChange={setConditionBefore} />
+            </div>
 
-              {/* Peak Pose label — card is in the absolute right column */}
-              <div className="flex flex-col gap-1">
-                <label className="font-cormorant italic text-sm text-muted-foreground">
-                  Peak Pose
-                </label>
-                <div className="border-b border-foreground/20 pb-2" />
-              </div>
+            {/* Condition After */}
+            <div className="flex flex-col gap-2">
+              <label className={journalLabelClass}>
+                Condition After
+              </label>
+              <StarRating value={conditionAfter} onChange={setConditionAfter} />
+            </div>
 
-              {/* Props */}
-              <div className="flex flex-col gap-3">
-                <label className="font-cormorant italic text-sm text-muted-foreground">
-                  Props
-                </label>
-                <div className="flex flex-wrap gap-5">
-                  {PROP_ORDER.map((prop) => {
-                    const isSelected = selectedProps.includes(prop);
-                    return (
-                      <button
-                        key={prop}
-                        type="button"
-                        onClick={() => toggleProp(prop)}
-                        aria-label={PROP_LABELS[prop]}
-                        aria-pressed={isSelected}
-                        className={cn(
-                          "flex flex-col items-center gap-1.5 p-1 rounded-sm transition-all duration-200",
-                          isSelected ? "text-primary" : "text-foreground/25 hover:text-foreground/40"
-                        )}
-                      >
-                        <PropSvg prop={prop} />
-                        <span className="text-[10px] font-sans tracking-wide">
-                          {PROP_LABELS[prop]}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Condition Before */}
-              <div className="flex flex-col gap-2">
-                <label className="font-cormorant italic text-sm text-muted-foreground">
-                  Condition Before
-                </label>
-                <StarRating value={conditionBefore} onChange={setConditionBefore} />
-              </div>
-
-              {/* Condition After */}
-              <div className="flex flex-col gap-2">
-                <label className="font-cormorant italic text-sm text-muted-foreground">
-                  Condition After
-                </label>
-                <StarRating value={conditionAfter} onChange={setConditionAfter} />
-              </div>
-
-              {/* Notes */}
-              <div className="flex flex-col gap-1">
-                <label className="font-cormorant italic text-sm text-muted-foreground">
-                  Notes
-                </label>
-                <textarea
-                  name="notes"
-                  rows={4}
-                  placeholder="Reflections on today's practice..."
-                  defaultValue={defaultValues?.notes ?? ""}
-                  className="bg-transparent border-b border-foreground/20 pb-2 font-cormorant text-base text-foreground placeholder:text-foreground/30 focus:outline-none focus:border-primary transition-colors resize-none"
-                />
-              </div>
+            {/* Notes */}
+            <div className="flex flex-col gap-1">
+              <label className={journalLabelClass}>
+                Notes
+              </label>
+              <textarea
+                name="notes"
+                rows={4}
+                placeholder="Reflections on today's practice..."
+                defaultValue={defaultValues?.notes ?? ""}
+                className={cn(journalFieldClass, "resize-y py-2 placeholder:text-muted-foreground")}
+              />
             </div>
           </div>
 
@@ -434,8 +372,8 @@ export default function PracticeLogForm({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-3 px-8 py-5 border-t border-foreground/10">
-          <ForrestButton type="submit" disabled={isPending}>
+        <div className="flex justify-end gap-3 px-4 py-5 sm:px-8 border-t border-foreground/10">
+          <ForrestButton type="submit" disabled={isPending} className="rounded-lg font-semibold">
             {isPending
               ? mode === "create"
                 ? "Saving..."
