@@ -31,6 +31,12 @@ Browse the hand-drawn cards, filter by category, or search by pose name.
 
 ![Pose Library with hand-drawn yoga cards and category filters](docs/screenshots/practice-poses.jpg)
 
+### Edit a Practice Log
+
+Update the peak pose, props, notes, and saved sequence from the same form.
+
+![Edit Log form with a peak pose, selected props, and a five-pose practice sequence](docs/screenshots/practice-edit.jpg)
+
 ### Sequence Builder
 
 Add poses from the library to a log and arrange them in practice order.
