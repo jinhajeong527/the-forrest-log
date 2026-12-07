@@ -7,7 +7,7 @@ export default function LogLayout({
 }) {
   return (
     <div className="flex h-dvh flex-col bg-background">
-      <PageHeader title="Practice Log" />
+      <PageHeader currentPage="/log" />
       {children}
     </div>
   );

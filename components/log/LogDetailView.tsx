@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { formatStoredDate } from "@/lib/practice-date";
 import { ConditionStars } from "@/components/common/ConditionStars";
 import { ForrestButton } from "@/components/common/ForrestButton";
 import { PanelHeader } from "@/components/common/PanelHeader";
@@ -19,7 +19,7 @@ interface LogDetailViewProps {
 }
 
 function formatDate(date: Date): string {
-  return new Date(date).toLocaleDateString("en-US", {
+  return formatStoredDate(date, {
     weekday: "long",
     year: "numeric",
     month: "long",

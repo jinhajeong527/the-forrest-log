@@ -1,5 +1,6 @@
 "use client";
 
+import { localDateKey, storedDateKey } from "@/lib/practice-date";
 import { Suspense, use, useState, useTransition, useCallback, useEffect } from "react";
 import type { ComponentProps, Dispatch, SetStateAction } from "react";
 import LogCalendar from "@/components/log/LogCalendar";
@@ -44,17 +45,13 @@ interface LogContentProps extends LogPageContainerProps {
   setPanelMode: Dispatch<SetStateAction<PanelMode>>;
 }
 
-function toDateKey(date: Date): string {
-  return new Date(date).toISOString().slice(0, 10);
-}
-
 export default function LogPageContainer({ dataPromise }: LogPageContainerProps) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [calendarMonth, setCalendarMonth] = useState<Date>(new Date());
   const [panelMode, setPanelMode] = useState<PanelMode>("list");
 
   function handleCalendarDayClick(date: Date) {
-    const isSameDate = selectedDate && toDateKey(selectedDate) === toDateKey(date);
+    const isSameDate = selectedDate && localDateKey(selectedDate) === localDateKey(date);
     setSelectedDate(isSameDate ? null : date);
     if (!isSameDate) setPanelMode("list");
   }
@@ -92,7 +89,7 @@ export default function LogPageContainer({ dataPromise }: LogPageContainerProps)
 
 function CalendarWithData({ dataPromise, ...props }: LogPageContainerProps & Omit<ComponentProps<typeof LogCalendar>, "logDateKeys">) {
   const { logs } = use(dataPromise);
-  const logDateKeys = new Set(logs.map((log) => toDateKey(log.date)));
+  const logDateKeys = new Set(logs.map((log) => storedDateKey(log.date)));
   return <LogCalendar {...props} logDateKeys={logDateKeys} />;
 }
 
@@ -140,8 +137,8 @@ function LogContent({ dataPromise, selectedDate, setSelectedDate, panelMode, set
   }
 
   const initialDate = selectedDate
-    ? toDateKey(selectedDate)
-    : toDateKey(new Date());
+    ? localDateKey(selectedDate)
+    : localDateKey(new Date());
 
   return (
     <>

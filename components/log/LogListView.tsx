@@ -1,5 +1,6 @@
 "use client";
 
+import { formatStoredDate, localDateKey, storedDateKey } from "@/lib/practice-date";
 import { cn } from "@/lib/utils";
 import { ForrestButton } from "@/components/common/ForrestButton";
 import { PanelHeader } from "@/components/common/PanelHeader";
@@ -19,12 +20,8 @@ interface LogListViewProps {
   onEntryClick?: (id: string) => void;
 }
 
-function toDateKey(date: Date): string {
-  return new Date(date).toISOString().slice(0, 10);
-}
-
 function formatEntryDate(date: Date): string {
-  return new Date(date).toLocaleDateString("en-US", {
+  return formatStoredDate(date, {
     month: "long",
     day: "numeric",
     year: "numeric",
@@ -46,8 +43,9 @@ export default function LogListView({
   onNewLog,
   onEntryClick,
 }: LogListViewProps) {
-  const filteredLogs = selectedDate
-    ? logs.filter((l) => toDateKey(l.date) === toDateKey(selectedDate))
+  const selectedDateKey = selectedDate ? localDateKey(selectedDate) : null;
+  const filteredLogs = selectedDateKey
+    ? logs.filter((log) => storedDateKey(log.date) === selectedDateKey)
     : logs;
 
   return (
@@ -92,7 +90,7 @@ export default function LogListView({
           </div>
         ) : (
           filteredLogs.map((log) => {
-            const key = toDateKey(log.date);
+            const key = storedDateKey(log.date);
             return (
               <article key={log.id}>
                 <button

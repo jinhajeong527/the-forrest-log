@@ -11,12 +11,14 @@ interface PageProps {
 
 export default function PosesPage({ searchParams }: PageProps) {
   return (
-    <main className="min-h-screen bg-background">
-      <PageHeader title="Pose Library" />
-      <Suspense fallback={<PoseLibrarySkeleton />}>
-        <PoseLibraryContent searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <div className="min-h-screen bg-background">
+      <PageHeader currentPage="/poses" />
+      <main>
+        <Suspense fallback={<PoseLibrarySkeleton />}>
+          <PoseLibraryContent searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </div>
   );
 }
 
