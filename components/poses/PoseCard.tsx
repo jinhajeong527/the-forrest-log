@@ -22,40 +22,13 @@ export default function PoseCard({ name, imageUrl, className, showLabel = true }
       <div
         className={cn(
           "absolute inset-0 flex flex-col items-center justify-between",
-          "border border-foreground/25 rounded-sm",
+          "border border-foreground/12 rounded-sm",
           "bg-[oklch(0.95_0.018_78)]",
           "shadow-[2px_4px_14px_oklch(0.30_0.05_45/0.2)]",
           showLabel ? "px-2 py-3" : "px-1.5 py-1.5"
         )}
         aria-label={name}
       >
-        {/* Corner ornaments */}
-        {(
-          [
-            "top-1.5 left-1.5",
-            "top-1.5 right-1.5 rotate-90",
-            "bottom-1.5 right-1.5 rotate-180",
-            "bottom-1.5 left-1.5 -rotate-90",
-          ] as const
-        ).map((pos, i) => (
-          <svg
-            key={i}
-            className={`absolute ${pos} text-foreground/35`}
-            width="10"
-            height="10"
-            viewBox="0 0 10 10"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M1 9 L1 1 L9 1"
-              stroke="currentColor"
-              strokeWidth="1"
-              fill="none"
-            />
-          </svg>
-        ))}
-
         {/* Illustration area */}
         <div className="relative flex-1 w-full">
           {imageUrl ? (

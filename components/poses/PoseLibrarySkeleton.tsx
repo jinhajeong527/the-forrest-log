@@ -26,7 +26,7 @@ export default function PoseLibrarySkeleton() {
             {[0, 1, 2, 3].map((card) => (
               <div
                 key={card}
-                className="flex aspect-[2/3] flex-col rounded-sm border border-foreground/25 px-2 py-3"
+                className="flex aspect-[2/3] flex-col rounded-sm border border-foreground/12 px-2 py-3"
               >
                 <div className="mx-auto mb-2 w-3/4 flex-1 rounded-sm bg-muted" />
                 <div className="border-t border-foreground/12 pt-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { localDateKey } from "@/lib/practice-date";
 import { Calendar } from "@/components/ui/calendar";
 
 interface LogCalendarProps {
@@ -8,10 +9,6 @@ interface LogCalendarProps {
   month: Date;
   onDayClick: (day: Date) => void;
   onMonthChange: (month: Date) => void;
-}
-
-function toDateKey(date: Date): string {
-  return date.toISOString().slice(0, 10);
 }
 
 export default function LogCalendar({
@@ -31,7 +28,7 @@ export default function LogCalendar({
         onMonthChange={onMonthChange}
         className="[--cell-size:--spacing(14)]"
         modifiers={{
-          hasLog: (day) => logDateKeys.has(toDateKey(day)),
+          hasLog: (day) => logDateKeys.has(localDateKey(day)),
         }}
         modifiersClassNames={{
           hasLog: "relative after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1 after:h-1 after:rounded-full after:bg-primary",

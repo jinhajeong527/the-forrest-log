@@ -17,6 +17,28 @@ A personal practice tracking web app for Forrest Yoga practitioners. Log session
 
 ---
 
+## Screenshots
+
+### Practice Log
+
+Browse practice entries or select a marked day on the calendar to filter the list.
+
+![Practice Log calendar and sample entries](docs/screenshots/practice-log.jpg)
+
+### Pose Library
+
+Browse the hand-drawn cards, filter by category, or search by pose name.
+
+![Pose Library with hand-drawn yoga cards and category filters](docs/screenshots/practice-poses.jpg)
+
+### Sequence Builder
+
+Add poses from the library to a log and arrange them in practice order.
+
+![Sequence Builder with five selected poses and the Save Sequence button](docs/screenshots/practice-sequence.jpg)
+
+---
+
 ## Tech Stack
 
 | Area | Technology |

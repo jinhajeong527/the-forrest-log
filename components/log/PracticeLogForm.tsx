@@ -1,7 +1,9 @@
 "use client";
 
+import { localDateKey, storedDateKey } from "@/lib/practice-date";
 import { useState, useEffect, useActionState } from "react";
 import Image from "next/image";
+import { ListOrdered } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { journalFieldClass, journalLabelClass } from "@/components/common/journal-form-styles";
 import { ForrestButton } from "@/components/common/ForrestButton";
@@ -88,13 +90,6 @@ function PoseCardSlot({
   );
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function toDateInputValue(date: Date): string {
-  const d = new Date(date);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 // ─── Main form ────────────────────────────────────────────────────────────────
 
 interface PracticeLogFormProps {
@@ -155,8 +150,8 @@ export default function PracticeLogForm({
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
     const dateStr =
       mode === "edit" && defaultValues?.date
-        ? toDateInputValue(defaultValues.date)
-        : (initialDate ?? new Date().toISOString().slice(0, 10));
+        ? storedDateKey(defaultValues.date)
+        : (initialDate ?? localDateKey(new Date()));
     return new Date(dateStr + "T00:00:00");
   });
 
@@ -242,7 +237,7 @@ export default function PracticeLogForm({
               <label className={journalLabelClass}>
                 Date
               </label>
-              <input type="hidden" name="date" value={toDateInputValue(selectedDate)} />
+              <input type="hidden" name="date" value={localDateKey(selectedDate)} />
               <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                 <PopoverTrigger asChild>
                   <button
@@ -355,14 +350,28 @@ export default function PracticeLogForm({
             </div>
           </div>
 
-          {/* Sequence */}
-          <div className="mt-8">
+          <div className="mt-6 flex flex-col gap-1">
+            <span className={journalLabelClass}>Practice Sequence</span>
             <button
               type="button"
+              aria-haspopup="dialog"
               onClick={() => setSequencePickerOpen(true)}
-              className="px-4 py-1.5 rounded-sm border border-foreground/20 text-xs font-sans text-foreground/60 hover:text-foreground hover:border-foreground/40 transition-colors"
+              className={cn(
+                journalFieldClass,
+                "flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:border-primary"
+              )}
             >
-              {sequence.length > 0 ? `Sequence (${sequence.length})` : "Sequence"}
+              <ListOrdered aria-hidden="true" className="size-5 shrink-0 text-primary" />
+              <span className="min-w-0">
+                <span className="block font-semibold">
+                  {sequence.length > 0 ? "Edit sequence" : "Add poses"}
+                </span>
+                <span className="block text-sm text-muted-foreground">
+                  {sequence.length > 0
+                    ? `${sequence.length} ${sequence.length === 1 ? "pose" : "poses"} · Add or reorder poses`
+                    : "Record the poses you practiced, in order"}
+                </span>
+              </span>
             </button>
           </div>
 
