@@ -292,9 +292,9 @@ function App() {
   const existing = draft && logs.find((log) => log.id === draft.id);
 
   return <main>
-    {!draft && !activeLog && <nav aria-label="Main navigation" className="row">
-      <button type="button" aria-pressed={!library} onClick={() => { setLibrary(false); setPreview(null); }}>Practice Log</button>
-      <button type="button" aria-pressed={library} onClick={() => setLibrary(true)}>Pose Library</button>
+    {!draft && !activeLog && <nav aria-label="Main navigation" className="mobile-nav">
+      <button type="button" aria-current={!library ? "page" : undefined} onClick={() => { setLibrary(false); setPreview(null); }}>Practice Log</button>
+      <button type="button" aria-current={library ? "page" : undefined} onClick={() => setLibrary(true)}>Pose Library</button>
     </nav>}
     {error && <p role="alert">{error}</p>}
     {picking === "sequence" && draft ? <SequenceEditor poses={poses} initial={draft.details.sequence}

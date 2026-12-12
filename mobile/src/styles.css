@@ -192,3 +192,16 @@ button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
 .form-card-thumbnail img { width: 100%; height: 100%; }
 .sequence-thumbnails { display: flex; align-items: center; flex: none; padding-inline-end: .1rem; }
 .sequence-thumbnails .form-card-thumbnail + .form-card-thumbnail { margin-inline-start: -10px; }
+
+.mobile-nav { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid #d6c1a9; }
+.mobile-nav button {
+  min-height: 44px;
+  padding: .55rem .2rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #75523e;
+  font-size: .9rem;
+}
+.mobile-nav button[aria-current="page"] { border-bottom-color: #934b2f; color: #502d1d; font-weight: 600; }
