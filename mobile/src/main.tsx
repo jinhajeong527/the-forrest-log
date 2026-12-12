@@ -29,6 +29,12 @@ function dateKey(date: Date) {
     .map((part) => String(part).padStart(2, "0")).join("-");
 }
 
+function CalendarArrow({ direction }: { direction: "previous" | "next" }) {
+  return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d={direction === "previous" ? "m10 4-4 4 4 4" : "m6 4 4 4-4 4"} />
+  </svg>;
+}
+
 function Calendar({ selected, dates, onSelect }: {
   selected: string;
   dates: Set<string>;
@@ -43,10 +49,10 @@ function Calendar({ selected, dates, onSelect }: {
   const count = new Date(year, index + 1, 0).getDate();
   return (
     <section aria-label="Practice calendar">
-      <div className="row spread">
-        <button type="button" aria-label="Previous month" onClick={() => setMonth(new Date(year, index - 1, 1))}>‹</button>
+      <div className="calendar-nav">
+        <button type="button" aria-label="Previous month" onClick={() => setMonth(new Date(year, index - 1, 1))}><CalendarArrow direction="previous" /></button>
         <strong>{month.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</strong>
-        <button type="button" aria-label="Next month" onClick={() => setMonth(new Date(year, index + 1, 1))}>›</button>
+        <button type="button" aria-label="Next month" onClick={() => setMonth(new Date(year, index + 1, 1))}><CalendarArrow direction="next" /></button>
       </div>
       <div className="calendar">
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => <span key={day}>{day}</span>)}
@@ -374,15 +380,15 @@ function App() {
       )}
     </> : activeLog ? <LogDetail log={activeLog} poses={poses} onBack={() => setActiveLogId(null)} onEdit={() => setDraft(activeLog)} /> : <>
       <header><div className="brand">The Forrest Log</div><h1>Practice Log</h1></header>
-      <button className="primary" type="button" disabled={!ready} onClick={() => setDraft({
+      <button className="primary new-log" type="button" disabled={!ready} onClick={() => setDraft({
         id: Array.from(crypto.getRandomValues(new Uint8Array(16)), (value) => value.toString(16).padStart(2, "0")).join(""),
         practice_date: filter || dateKey(new Date()), pose_name: "", notes: "", details: emptyDetails,
-      })}>New Log</button>
+      })}><span aria-hidden="true">+</span> New Log</button>
       <Calendar selected={filter} dates={new Set(logs.map((log) => log.practice_date))} onSelect={setFilter} />
       <section aria-labelledby="saved">
         <div className="saved-header">
           <h2 id="saved">Saved practices</h2>
-          {filter && <button type="button" onClick={() => setFilter("")}>All dates</button>}
+          {filter && <button type="button" className="clear-date" onClick={() => setFilter("")}>All dates</button>}
         </div>
         {ready && saved.length === 0 && <p>No practices {filter ? "for this date." : "yet."}</p>}
         {saved.map((log) => <article className="log-row" key={log.id}>

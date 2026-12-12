@@ -213,3 +213,12 @@ html { scrollbar-gutter: stable; }
 .saved-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; }
 .saved-header h2 { margin: 0; }
 .saved-header button { flex: none; white-space: nowrap; }
+
+.calendar-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
+.calendar-nav strong { font: 600 1.25rem "Cormorant Garamond", Georgia, serif; }
+.calendar-nav button { display: grid; place-items: center; padding: 0; border: 0; background: transparent; }
+.calendar-nav button:hover, .calendar button:hover { background: #efe1ce; }
+.calendar button[aria-pressed="true"] { background: #934b2f; border-color: #934b2f; color: #fff8ed; }
+.calendar button[aria-pressed="true"] .dot { background: #fff8ed; }
+.new-log { display: inline-flex; align-items: center; gap: .35rem; border-color: transparent; border-radius: .3rem; min-height: 44px; }
+.saved-header .clear-date { padding-inline: .25rem; border-color: transparent; background: transparent; color: #874427; font-size: .85rem; text-decoration: underline; text-underline-offset: .2em; }
