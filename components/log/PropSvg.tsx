@@ -1,13 +1,13 @@
-import { type Prop } from "@/lib/generated/prisma/client";
-
-export const PROP_LABELS: Record<Prop, string> = {
+export const PROP_LABELS = {
   FOAM_ROLLER: "Foam Roller",
   KNEE_PAD: "Knee Pad",
   BLOCK: "Block",
   STRAP: "Strap",
   BOLSTER: "Bolster",
   BLANKET: "Blanket",
-};
+} as const;
+
+type Prop = keyof typeof PROP_LABELS;
 
 export const PROP_ORDER: Prop[] = [
   "FOAM_ROLLER",
