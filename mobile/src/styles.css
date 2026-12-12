@@ -72,7 +72,6 @@ button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
 .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .15rem; text-align: center; margin-top: .65rem; }
 .calendar > span { font-size: .75rem; }
 .calendar button { position: relative; padding: 0; border-color: transparent; background: transparent; }
-.calendar button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
 .dot { position: absolute; bottom: .25rem; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: #934b2f; }
 .prop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
 .preview { width: min(100%, 18rem); margin: auto; }
@@ -217,8 +216,21 @@ html { scrollbar-gutter: stable; }
 .calendar-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
 .calendar-nav strong { font: 600 1.25rem "Cormorant Garamond", Georgia, serif; }
 .calendar-nav button { display: grid; place-items: center; padding: 0; border: 0; background: transparent; }
-.calendar-nav button:hover, .calendar button:hover { background: #efe1ce; }
-.calendar button[aria-pressed="true"] { background: #934b2f; border-color: #934b2f; color: #fff8ed; }
-.calendar button[aria-pressed="true"] .dot { background: #fff8ed; }
+.calendar-nav button:hover { background: #efe1ce; }
+.calendar button { isolation: isolate; }
+.calendar button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 50% auto auto 50%;
+  width: min(100%, 36px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.calendar button:hover::before { background: #efe1ce; }
+.calendar button[aria-pressed="true"] { background: transparent; border-color: transparent; color: #fff8ed; }
+.calendar button[aria-pressed="true"]::before { background: #934b2f; }
+.calendar button[aria-pressed="true"] .dot { background: #fff8ed; bottom: .4rem; }
 .new-log { display: inline-flex; align-items: center; gap: .35rem; border-color: transparent; border-radius: .3rem; min-height: 44px; }
 .saved-header .clear-date { padding-inline: .25rem; border-color: transparent; background: transparent; color: #874427; font-size: .85rem; text-decoration: underline; text-underline-offset: .2em; }
