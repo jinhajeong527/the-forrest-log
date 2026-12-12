@@ -81,26 +81,28 @@ function PoseCatalog({ poses, title, onBack, onSelect }: {
     (pose.name.toLowerCase().includes(query) || pose.sanskritName?.toLowerCase().includes(query)));
   return (
     <>
-      <header>
-        {onBack && <button type="button" className="quiet" onClick={onBack}>Back to log</button>}
-        <h1>{title}</h1>
-      </header>
-      <nav className="category-filters" aria-label="Filter by category">
-        <button type="button" aria-pressed={!category} onClick={() => setCategory("")}>All</button>
-        {categories.map((name) => (
-          <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}>
-            {name.toLowerCase().split("_").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ")}
-          </button>
-        ))}
-      </nav>
-      <div className="pose-search-row">
-        <label className="pose-search">
-          <span className="sr-only">Search poses</span>
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
-          </svg>
-          <input type="search" placeholder="Search poses..." value={search} onChange={(event) => setSearch(event.target.value)} />
-        </label>
+      <div className={onBack ? undefined : "library-header"}>
+        <header>
+          {onBack && <button type="button" className="quiet" onClick={onBack}>Back to log</button>}
+          <h1>{title}</h1>
+        </header>
+        <nav className="category-filters" aria-label="Filter by category">
+          <button type="button" aria-pressed={!category} onClick={() => setCategory("")}>All</button>
+          {categories.map((name) => (
+            <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}>
+              {name.toLowerCase().split("_").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ")}
+            </button>
+          ))}
+        </nav>
+        <div className="pose-search-row">
+          <label className="pose-search">
+            <span className="sr-only">Search poses</span>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+            </svg>
+            <input type="search" placeholder="Search poses..." value={search} onChange={(event) => setSearch(event.target.value)} />
+          </label>
+        </div>
       </div>
       {matches.length === 0 && <p>No poses found.</p>}
       <ul className={onBack ? "pose-grid" : "pose-grid library-grid"}>

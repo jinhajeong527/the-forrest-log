@@ -234,3 +234,19 @@ html { scrollbar-gutter: stable; }
 .calendar button[aria-pressed="true"] .dot { background: #fff8ed; bottom: .4rem; }
 .new-log { display: inline-flex; align-items: center; gap: .35rem; border-color: transparent; border-radius: .3rem; min-height: 44px; }
 .saved-header .clear-date { padding-inline: .25rem; border-color: transparent; background: transparent; color: #874427; font-size: .85rem; text-decoration: underline; text-underline-offset: .2em; }
+
+.mobile-nav {
+  position: sticky;
+  z-index: 3;
+  top: env(safe-area-inset-top);
+  background: #f8f0e3;
+}
+.library-header {
+  position: sticky;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top) + 45px);
+  background: #f8f0e3;
+  padding-bottom: .15rem;
+}
+.library-header header { padding-top: .25rem; margin-bottom: .75rem; }
+.library-header h1 { font-size: 1.9rem; }
