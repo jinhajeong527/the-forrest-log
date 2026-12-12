@@ -41,7 +41,27 @@ article { border-top: 1px solid #d6c1a9; padding: .9rem 0; overflow-wrap: anywhe
 article p { white-space: pre-wrap; }
 time { color: #75523e; font-size: .85rem; }
 .pose-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.pose { width: 100%; height: 100%; display: grid; place-items: center; align-content: start; gap: .5rem; font-size: .9rem; }
+/* Match the web PoseCard frame, artwork area, and two-line label. */
+.pose {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  flex-direction: column;
+  padding: .75rem .5rem;
+  border: 1px solid oklch(0.25 0.03 55 / .12);
+  border-radius: .25rem;
+  background: oklch(0.95 0.018 78);
+  color: oklch(0.25 0.03 55);
+  box-shadow: 2px 4px 14px oklch(0.30 0.05 45 / .2);
+}
+.pose-image { position: relative; flex: 1; min-height: 0; width: 100%; }
+.pose-image img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pose-label { height: 3rem; flex: none; border-top: 1px solid oklch(0.25 0.03 55 / .12); padding-top: .5rem; font: italic .875rem/1.25 "Cormorant Garamond", Georgia, serif; letter-spacing: .025em; }
+.pose-label > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.pose-search-row { display: flex; justify-content: flex-end; padding-block: .5rem; border-top: 1px solid oklch(0.25 0.03 55 / .1); }
+.pose-search { display: block; position: relative; width: 11rem; max-width: 100%; color: #75523e; }
+.pose-search svg { position: absolute; left: .625rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.pose-search input { min-height: 44px; padding: .25rem .5rem .25rem 2rem; background: transparent; color: #502d1d; border: 1px solid oklch(0.25 0.03 55 / .2); border-radius: .25rem; font: .875rem "Cormorant Garamond", Georgia, serif; }
 img { display: block; max-width: 100%; object-fit: contain; }
 
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 1rem; }
@@ -77,10 +97,11 @@ button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
 .sequence-catalog { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .sequence-tray { flex: 0 0 auto; margin-top: 0; padding-top: .6rem; border-top: 1px solid #d6c1a9; }
 .sequence-tray > .primary { width: 100%; }
-.sequence-cards { display: flex; gap: .5rem; list-style: none; padding: 0 0 .4rem; margin: .4rem 0; overflow-x: auto; }
-.sequence-cards li { position: relative; flex: 0 0 6.5rem; display: grid; justify-items: center; align-content: start; gap: .3rem; padding: .4rem .25rem; border: 1px solid #d6c1a9; border-radius: .5rem; background: #fff8ed; }
+.sequence-cards { display: flex; gap: .5rem; list-style: none; padding: 0 0 .4rem; margin: .4rem 0; overflow-x: auto; scrollbar-width: none; }
+.sequence-cards::-webkit-scrollbar { display: none; }
+.sequence-cards li { position: relative; flex: 0 0 6.5rem; display: grid; justify-items: center; align-content: start; gap: .3rem; padding: .4rem .25rem; border: 1px solid oklch(0.25 0.03 55 / .12); border-radius: .25rem; background: oklch(0.95 0.018 78); }
 .sequence-number { position: absolute; left: .45rem; top: .4rem; font-size: .75rem; }
-.sequence-name { text-align: center; font-size: .75rem; min-height: 2em; }
+.sequence-name { text-align: center; font: italic .875rem/1.25 "Cormorant Garamond", Georgia, serif; min-height: 2em; }
 .sequence-card-drag { display: grid; justify-items: center; gap: .35rem; width: 100%; padding: .85rem .15rem .2rem; border: 0; background: transparent; cursor: grab; user-select: none; -webkit-touch-callout: none; }
 .sequence-card-drag:active { cursor: grabbing; }
 .sequence-cards li[data-dragging="true"] { z-index: 1; box-shadow: 0 3px 10px #60391d33; }

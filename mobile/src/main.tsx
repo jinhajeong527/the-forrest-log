@@ -5,6 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { createRoot } from "react-dom/client";
 import { deleteLog, emptyDetails, loadLogs, saveLog, type PracticeDetails, type PracticeLog } from "./database";
 import "@fontsource/cormorant-garamond/400.css";
+import "@fontsource/cormorant-garamond/400-italic.css";
 import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource/geist/400.css";
 import { PROP_LABELS, PROP_ORDER, PropSvg } from "../../components/log/PropSvg";
@@ -86,12 +87,22 @@ function PoseCatalog({ poses, title, onBack, onSelect }: {
           </button>
         ))}
       </nav>
-      <label className="field">Search poses<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+      <div className="pose-search-row">
+        <label className="pose-search">
+          <span className="sr-only">Search poses</span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+          </svg>
+          <input type="search" placeholder="Search poses..." value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+      </div>
       {matches.length === 0 && <p>No poses found.</p>}
       <ul className="pose-grid">
         {matches.map((pose) => <li key={pose.name}><button type="button" className="pose" onClick={() => onSelect(pose)}>
-          {pose.image && <img src={`/pose-images/${pose.image}`} alt="" loading="lazy" width="110" height="147" />}
-          <span>{pose.name}</span>
+          <span className="pose-image">
+            {pose.image && <img src={`/pose-images/${pose.image}`} alt="" loading="lazy" />}
+          </span>
+          <span className="pose-label"><span title={pose.name}>{pose.name}</span></span>
         </button></li>)}
       </ul>
     </>
