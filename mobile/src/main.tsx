@@ -118,7 +118,6 @@ function SequenceCard({ id, name, image, index, onRemove }: {
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
   return <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} data-dragging={isDragging}>
-    <span className="sequence-number" aria-hidden="true">{index + 1}</span>
     <button type="button" className="sequence-card-drag" ref={setActivatorNodeRef}
       {...attributes} {...listeners} aria-label={`Reorder ${name}, position ${index + 1}`}>
       {image && <img src={`/pose-images/${image}`} alt="" width="52" height="69" draggable={false} />}
@@ -216,7 +215,7 @@ function LogDetail({ log, poses, onBack, onEdit }: {
     {details.sequence.length > 0 && <section><h2>Sequence</h2><ol className="sequence-cards detail-sequence">
       {details.sequence.map((pose, index) => {
         const image = images.get(pose);
-        return <li key={index}><span className="sequence-number">{index + 1}</span>
+        return <li key={index}>
           {image && <img src={`/pose-images/${image}`} alt="" width="52" height="69" />}
           <span className="sequence-name">{pose}</span>
         </li>;
