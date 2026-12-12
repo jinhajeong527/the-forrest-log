@@ -105,8 +105,6 @@ button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
 .sequence-card-drag:active { cursor: grabbing; }
 .sequence-cards li[data-dragging="true"] { z-index: 1; box-shadow: 0 3px 10px #60391d33; }
 .sequence-remove { position: absolute; top: 0; right: 0; display: grid; place-items: start end; min-height: 44px; min-width: 44px; padding: .2rem .35rem; border: 0; background: transparent; }
-.sequence-trigger { display: grid; gap: .15rem; text-align: left; }
-.sequence-trigger span { font-size: .9rem; }
 
 .category-filters {
   display: flex;
@@ -175,3 +173,22 @@ button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
 .delete-dialog::backdrop { background: #34241566; }
 .delete-dialog p { overflow-wrap: anywhere; line-height: 1.45; }
 .delete-actions { justify-content: flex-end; }
+
+.form-pose-action { display: flex; align-items: center; gap: .7rem; text-align: left; }
+.form-pose-action > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.form-pose-action strong, .form-pose-action small { display: block; }
+.form-pose-action small { color: #75523e; font-size: .9rem; line-height: 1.2; }
+.form-card-thumbnail {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 44px;
+  border: 1px solid #c5ac92;
+  border-radius: .2rem;
+  background: #f5e8d4;
+  color: #934b2f;
+}
+.form-card-thumbnail img { width: 100%; height: 100%; }
+.sequence-thumbnails { display: flex; align-items: center; flex: none; padding-inline-end: .1rem; }
+.sequence-thumbnails .form-card-thumbnail + .form-card-thumbnail { margin-inline-start: -10px; }

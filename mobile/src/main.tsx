@@ -109,6 +109,16 @@ function PoseCatalog({ poses, title, onBack, onSelect }: {
   );
 }
 
+function CardThumbnail({ image }: { image?: string | null }) {
+  return <span className="form-card-thumbnail" aria-hidden="true">
+    {image
+      ? <img src={`/pose-images/${image}`} alt="" width="32" height="44" />
+      : <svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" strokeLinecap="round">
+          <path d="M4 6V4h2m6 0h2v2m0 10v2h-2m-6 0H4v-2M6.5 11h5M9 8.5v5" />
+        </svg>}
+  </span>;
+}
+
 function SequenceCard({ id, name, image, index, onRemove }: {
   id: number;
   name: string;
@@ -277,6 +287,7 @@ function App() {
   }
 
   const activeLog = logs.find((log) => log.id === activeLogId);
+  const images = new Map(poses.map(({ name, image }) => [name, image]));
   const saved = filter ? logs.filter((log) => log.practice_date === filter) : logs;
   const existing = draft && logs.find((log) => log.id === draft.id);
 
@@ -301,7 +312,13 @@ function App() {
         <fieldset disabled={saving}>
           <label className="field">Date<input type="date" required value={draft.practice_date} onChange={(event) => changeDraft({ practice_date: event.target.value })} /></label>
           <label className="field">Class Theme<input value={draft.details.theme} onChange={(event) => changeDetails({ theme: event.target.value })} /></label>
-          <div className="field"><span>Peak Pose</span><button type="button" onClick={() => setPicking("peak")}>{draft.pose_name || "Choose a pose"}</button>
+          <div className="field"><span>Peak Pose</span>
+            <button type="button" className="form-pose-action" onClick={() => setPicking("peak")}>
+              <CardThumbnail image={images.get(draft.pose_name)} />
+              <span><strong>{draft.pose_name || "Choose a pose"}</strong>
+                {draft.pose_name && <small>Change pose</small>}
+              </span>
+            </button>
             {draft.pose_name && <button type="button" className="quiet" onClick={() => changeDraft({ pose_name: "" })}>Clear peak pose</button>}
           </div>
           <div className="field"><span>Props</span><div className="prop-grid">
@@ -320,9 +337,18 @@ function App() {
           ))}
           <label className="field">Notes<textarea rows={3} value={draft.notes} onChange={(event) => changeDraft({ notes: event.target.value })} /></label>
           <div className="field"><span>Practice Sequence</span>
-            <button type="button" className="sequence-trigger" onClick={() => setPicking("sequence")}>
-              <strong>{draft.details.sequence.length ? "Edit sequence" : "Add poses"}</strong>
-              <span>{draft.details.sequence.length ? `${draft.details.sequence.length} poses` : "Record the poses you practiced, in order"}</span>
+            <button type="button" className="form-pose-action" onClick={() => setPicking("sequence")}>
+              <span className="sequence-thumbnails" aria-hidden="true">
+                <CardThumbnail image={images.get(draft.details.sequence[0])} />
+                <CardThumbnail image={images.get(draft.details.sequence[1])} />
+                <CardThumbnail />
+              </span>
+              <span>
+                <strong>{draft.details.sequence.length ? "Edit sequence" : "Add poses"}</strong>
+                <small>{draft.details.sequence.length
+                  ? `${draft.details.sequence.length} ${draft.details.sequence.length === 1 ? "pose" : "poses"} · Add or reorder poses`
+                  : "Record multiple poses in order"}</small>
+              </span>
             </button>
           </div>
           <button className="primary" type="submit">{saving ? "Saving…" : existing ? "Update practice" : "Save practice"}</button>
