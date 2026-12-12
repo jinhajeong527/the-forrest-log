@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "assets": "node scripts/prepare-assets.mjs",
+    "test": "node --test",
     "dev": "pnpm assets && vite",
     "build": "pnpm assets && tsc --noEmit && vite build",
     "ios:sync": "pnpm build && cap sync ios",

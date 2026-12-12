@@ -13,6 +13,10 @@ pnpm dev
 
 The browser preview uses SQLite via WebAssembly and persists the database in IndexedDB under its own origin. Choose a pose, select props and ratings, add and reorder sequence poses, then save and reload. Confirm the values and order remain, filter by the practice date, and reopen the entry to edit it.
 
+## Automated tests
+
+Run `pnpm test` from `mobile/` with Node.js 24. The tests use SQLite through Node to exercise the SQL shared by the browser preview and iOS app. They cover reopening a database file, updating and deleting by ID, sequence order, and upgrading a database created by the first mobile prototype.
+
 ## iOS
 
 Install full Xcode with an iOS simulator runtime, then use the checked-in Capacitor project:
