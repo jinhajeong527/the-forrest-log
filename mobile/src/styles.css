@@ -208,3 +208,8 @@ button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
 
 .library-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
 .library-grid .pose { padding-inline: .35rem; }
+
+html { scrollbar-gutter: stable; }
+.saved-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; }
+.saved-header h2 { margin: 0; }
+.saved-header button { flex: none; white-space: nowrap; }

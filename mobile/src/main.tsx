@@ -380,7 +380,10 @@ function App() {
       })}>New Log</button>
       <Calendar selected={filter} dates={new Set(logs.map((log) => log.practice_date))} onSelect={setFilter} />
       <section aria-labelledby="saved">
-        <div className="row spread"><h2 id="saved">Saved practices</h2>{filter && <button type="button" onClick={() => setFilter("")}>All dates</button>}</div>
+        <div className="saved-header">
+          <h2 id="saved">Saved practices</h2>
+          {filter && <button type="button" onClick={() => setFilter("")}>All dates</button>}
+        </div>
         {ready && saved.length === 0 && <p>No practices {filter ? "for this date." : "yet."}</p>}
         {saved.map((log) => <article className="log-row" key={log.id}>
           <button type="button" onClick={() => setActiveLogId(log.id)}>
