@@ -143,3 +143,22 @@ button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
 .detail-stars svg { display: block; }
 .detail-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
 .detail-sequence li { padding-top: .8rem; }
+
+.sequence-catalog {
+  container-type: inline-size;
+  scrollbar-width: none;
+}
+.sequence-catalog::-webkit-scrollbar { display: none; }
+.sequence-catalog header { margin-bottom: .65rem; }
+.sequence-catalog h1 { font-size: 1.8rem; }
+.sequence-catalog .category-filters { margin-bottom: .35rem; }
+.sequence-catalog .pose-search-row { padding-block: .35rem; }
+.sequence-catalog .pose-grid { gap: .45rem; margin-top: .5rem; padding: .15rem .15rem .5rem; }
+.sequence-catalog .pose { padding: .4rem .3rem; box-shadow: none; }
+.sequence-catalog .pose-label { height: 2.3rem; padding-top: .25rem; font-size: .8rem; }
+@container (min-width: 16rem) {
+  .sequence-catalog .pose-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (min-width: 25rem) {
+  .sequence-catalog .pose-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
