@@ -1,11 +1,24 @@
 import { Capacitor } from "@capacitor/core";
 import { CapacitorSQLite, SQLiteConnection } from "@capacitor-community/sqlite";
 
+export interface PracticeDetails {
+  theme: string;
+  props: string[];
+  before: number | null;
+  after: number | null;
+  sequence: string[];
+}
+
+export const emptyDetails: PracticeDetails = {
+  theme: "", props: [], before: null, after: null, sequence: [],
+};
+
 export interface PracticeLog {
   id: string;
   practice_date: string;
   pose_name: string;
   notes: string;
+  details: PracticeDetails;
 }
 
 const name = "forrest_practice";
@@ -30,9 +43,14 @@ async function initialize() {
       id TEXT PRIMARY KEY NOT NULL,
       practice_date TEXT NOT NULL,
       pose_name TEXT NOT NULL,
-      notes TEXT NOT NULL
+      notes TEXT NOT NULL,
+      details TEXT NOT NULL DEFAULT '{}'
     );
   `);
+  const columns = await db.query("PRAGMA table_info(practice_logs)");
+  if (!columns.values?.some(({ name }) => name === "details")) {
+    await db.execute("ALTER TABLE practice_logs ADD COLUMN details TEXT NOT NULL DEFAULT '{}'");
+  }
   return db;
 }
 
@@ -45,16 +63,25 @@ function getDatabase() {
 
 export async function loadLogs(): Promise<PracticeLog[]> {
   const db = await getDatabase();
-  const result = await db.query("SELECT id, practice_date, pose_name, notes FROM practice_logs ORDER BY practice_date DESC, rowid DESC");
-  return result.values ?? [];
+  const result = await db.query("SELECT id, practice_date, pose_name, notes, details FROM practice_logs ORDER BY practice_date DESC, rowid DESC");
+  return (result.values ?? []).map((row) => ({
+    ...row,
+    details: { ...emptyDetails, ...JSON.parse(row.details) },
+  }));
 }
 
-export async function saveLog(date: string, pose: string, notes: string): Promise<PracticeLog> {
+export async function saveLog(log: PracticeLog) {
   const db = await getDatabase();
-  const log = { id: crypto.randomUUID(), practice_date: date, pose_name: pose, notes };
-  await db.run("INSERT INTO practice_logs (id, practice_date, pose_name, notes) VALUES (?, ?, ?, ?)", [
-    log.id, log.practice_date, log.pose_name, log.notes,
-  ]);
+  await db.run(
+    "INSERT INTO practice_logs (id, practice_date, pose_name, notes, details) VALUES (?, ?, ?, ?, ?) " +
+    "ON CONFLICT(id) DO UPDATE SET practice_date = excluded.practice_date, pose_name = excluded.pose_name, notes = excluded.notes, details = excluded.details",
+    [log.id, log.practice_date, log.pose_name, log.notes, JSON.stringify(log.details)],
+  );
   if (browser) await sqlite.saveToStore(name);
-  return log;
+}
+
+export async function deleteLog(id: string) {
+  const db = await getDatabase();
+  await db.run("DELETE FROM practice_logs WHERE id = ?", [id]);
+  if (browser) await sqlite.saveToStore(name);
 }

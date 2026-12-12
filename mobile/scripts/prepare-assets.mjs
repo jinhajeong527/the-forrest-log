@@ -14,10 +14,10 @@ for (const file of await readdir(source)) {
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-const catalog = await Promise.all(poses.map(async ({ name, sanskritName }, index) => {
+const catalog = await Promise.all(poses.map(async ({ name, sanskritName, categories }, index) => {
   const image = images.get(index + 1) ?? null;
   if (image) await copyFile(new URL(image, source), new URL(image, output));
-  return { name, sanskritName, image };
+  return { name, sanskritName, categories, image };
 }));
 await writeFile(new URL("../public/poses.json", import.meta.url), JSON.stringify(catalog));
 const wasmDir = new URL("../public/assets/", import.meta.url);
