@@ -1,6 +1,6 @@
 # The Forrest Log for iOS
 
-The app opens directly to Practice Log. Create, edit, or delete logs, and filter them using the calendar. Each entry can include a date, class theme, peak pose, props, before/after ratings, notes, and a sequence. Add or remove sequence poses and change their order with the move buttons. Browse the Pose Library or use its search and category filters. The pose catalog and illustrations are bundled from the repository's existing assets. The app does not need Supabase credentials.
+The app opens directly to Practice Log. Create, edit, or delete logs, and filter them using the calendar. Each entry can include a date, class theme, peak pose, props, before/after ratings, notes, and a sequence. Add or remove sequence poses and reorder by dragging the cards with a finger or mouse, or with the keyboard. Browse the Pose Library or use its search and category filters. The pose catalog and illustrations are bundled from the repository's existing assets. The app does not need Supabase credentials.
 
 ## Browser preview
 

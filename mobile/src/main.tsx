@@ -1,4 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { closestCenter, DndContext, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors } from "@dnd-kit/core";
+import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { createRoot } from "react-dom/client";
 import { deleteLog, emptyDetails, loadLogs, saveLog, type PracticeDetails, type PracticeLog } from "./database";
 import "@fontsource/cormorant-garamond/400.css";
@@ -93,45 +96,70 @@ function PoseCatalog({ poses, title, onBack, onSelect }: {
   );
 }
 
+function SequenceCard({ id, name, image, index, onRemove }: {
+  id: number;
+  name: string;
+  image: string | null | undefined;
+  index: number;
+  onRemove: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
+  return <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} data-dragging={isDragging}>
+    <span className="sequence-number" aria-hidden="true">{index + 1}</span>
+    <button type="button" className="sequence-card-drag" ref={setActivatorNodeRef}
+      {...attributes} {...listeners} aria-label={`Reorder ${name}, position ${index + 1}`}>
+      {image && <img src={`/pose-images/${image}`} alt="" width="52" height="69" draggable={false} />}
+      <span className="sequence-name">{name}</span>
+    </button>
+    <button type="button" className="sequence-remove" aria-label={`Remove ${name}, position ${index + 1}`} onClick={onRemove}>×</button>
+  </li>;
+}
+
 function SequenceEditor({ poses, initial, onCancel, onSave }: {
   poses: Pose[];
   initial: string[];
   onCancel: () => void;
   onSave: (sequence: string[]) => void;
 }) {
-  const [sequence, setSequence] = useState(initial);
+  const [sequence, setSequence] = useState(() => initial.map((name, index) => ({ id: index, name })));
+  const nextId = useRef(initial.length);
   const byName = new Map(poses.map((pose) => [pose.name, pose]));
-  function move(index: number, offset: number) {
-    setSequence((current) => {
-      const ordered = [...current];
-      [ordered[index], ordered[index + offset]] = [ordered[index + offset], ordered[index]];
-      return ordered;
-    });
-  }
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 7 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
   return <div className="sequence-editor">
     <div className="sequence-catalog">
       <PoseCatalog poses={poses} title="Build Sequence" onBack={onCancel}
-        onSelect={(pose) => setSequence((current) => [...current, pose.name])} />
+        onSelect={(pose) => {
+          const item = { id: nextId.current++, name: pose.name };
+          setSequence((current) => [...current, item]);
+        }} />
     </div>
     <section className="sequence-tray" aria-label="Selected poses">
       <h2>Sequence ({sequence.length})</h2>
       {sequence.length === 0 && <p>Choose a card to add a pose.</p>}
-      {sequence.length > 0 && <ol className="sequence-cards">
-        {sequence.map((name, index) => {
-          const image = byName.get(name)?.image;
-          return <li key={index}>
-            <span className="sequence-number">{index + 1}</span>
-            {image && <img src={`/pose-images/${image}`} alt="" width="52" height="69" />}
-            <span className="sequence-name">{name}</span>
-            <div className="row">
-              <button type="button" aria-label={`Move ${name} earlier`} disabled={index === 0} onClick={() => move(index, -1)}>‹</button>
-              <button type="button" aria-label={`Move ${name} later`} disabled={index === sequence.length - 1} onClick={() => move(index, 1)}>›</button>
-              <button type="button" aria-label={`Remove ${name}`} onClick={() => setSequence((current) => current.filter((_, i) => i !== index))}>×</button>
-            </div>
-          </li>;
-        })}
-      </ol>}
-      <button type="button" className="primary" onClick={() => onSave(sequence)}>Save Sequence</button>
+      {sequence.length > 0 && (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
+          if (!over || active.id === over.id) return;
+          setSequence((current) => arrayMove(
+            current,
+            current.findIndex(({ id }) => id === active.id),
+            current.findIndex(({ id }) => id === over.id),
+          ));
+        }}>
+          <SortableContext items={sequence.map(({ id }) => id)} strategy={horizontalListSortingStrategy}>
+            <ol className="sequence-cards">
+              {sequence.map(({ id, name }, index) => (
+                <SequenceCard key={id} id={id} name={name} image={byName.get(name)?.image} index={index}
+                  onRemove={() => setSequence((current) => current.filter((item) => item.id !== id))} />
+              ))}
+            </ol>
+          </SortableContext>
+        </DndContext>
+      )}
+      <button type="button" className="primary" onClick={() => onSave(sequence.map(({ name }) => name))}>Save Sequence</button>
     </section>
   </div>;
 }
