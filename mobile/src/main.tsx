@@ -78,13 +78,15 @@ function PoseCatalog({ poses, title, onBack, onSelect }: {
         {onBack && <button type="button" className="quiet" onClick={onBack}>Back to log</button>}
         <h1>{title}</h1>
       </header>
-      <div className="row filters">
-        <label className="field">Search poses<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-        <label className="field">Category<select value={category} onChange={(event) => setCategory(event.target.value)}>
-          <option value="">All poses</option>
-          {categories.map((name) => <option key={name} value={name}>{name.toLowerCase().replaceAll("_", " ")}</option>)}
-        </select></label>
-      </div>
+      <nav className="category-filters" aria-label="Filter by category">
+        <button type="button" aria-pressed={!category} onClick={() => setCategory("")}>All</button>
+        {categories.map((name) => (
+          <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}>
+            {name.toLowerCase().split("_").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ")}
+          </button>
+        ))}
+      </nav>
+      <label className="field">Search poses<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
       {matches.length === 0 && <p>No poses found.</p>}
       <ul className="pose-grid">
         {matches.map((pose) => <li key={pose.name}><button type="button" className="pose" onClick={() => onSelect(pose)}>
@@ -138,7 +140,7 @@ function SequenceEditor({ poses, initial, onCancel, onSave }: {
         }} />
     </div>
     <section className="sequence-tray" aria-label="Selected poses">
-      <h2>Sequence ({sequence.length})</h2>
+      <h2>Sequence</h2>
       {sequence.length === 0 && <p>Choose a card to add a pose.</p>}
       {sequence.length > 0 && (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
