@@ -166,10 +166,59 @@ function SequenceEditor({ poses, initial, onCancel, onSave }: {
   </div>;
 }
 
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
+});
+
+function LogDetail({ log, poses, onBack, onEdit }: {
+  log: PracticeLog;
+  poses: Pose[];
+  onBack: () => void;
+  onEdit: () => void;
+}) {
+  const { details } = log;
+  const images = new Map(poses.map(({ name, image }) => [name, image]));
+  const peakImage = images.get(log.pose_name);
+  return <>
+    <div className="row spread"><button type="button" className="quiet" onClick={onBack}>Back to logs</button><button type="button" onClick={onEdit}>Edit</button></div>
+    <header className="log-detail-header">
+      <h1><time dateTime={log.practice_date}>{dateFormat.format(new Date(log.practice_date))}</time></h1>
+      {details.theme && <p>{details.theme}</p>}
+    </header>
+    {log.pose_name && <section className="detail-peak"><h2>Peak Pose</h2>
+      {peakImage && <img src={`/pose-images/${peakImage}`} alt="" width="110" height="147" />}
+      <p>{log.pose_name}</p>
+    </section>}
+    {details.props.length > 0 && <section><h2>Props</h2><ul className="saved-props row">
+      {PROP_ORDER.filter((id) => details.props.includes(PROP_LABELS[id])).map((id) => (
+        <li key={id}><PropSvg prop={id} /><span>{PROP_LABELS[id]}</span></li>
+      ))}
+    </ul></section>}
+    <div className="row condition-summary">
+      {([["Condition Before", details.before], ["Condition After", details.after]] as const).map(([label, value]) => value !== null && (
+        <section key={label}><h2>{label}</h2><div className="row detail-stars" role="img" aria-label={`${value} of 5 stars`}>
+          {[1, 2, 3, 4, 5].map((rating) => <span key={rating} data-filled={rating <= value}><Star /></span>)}
+        </div></section>
+      ))}
+    </div>
+    {log.notes && <section><h2>Notes</h2><p className="detail-notes">{log.notes}</p></section>}
+    {details.sequence.length > 0 && <section><h2>Sequence</h2><ol className="sequence-cards detail-sequence">
+      {details.sequence.map((pose, index) => {
+        const image = images.get(pose);
+        return <li key={index}><span className="sequence-number">{index + 1}</span>
+          {image && <img src={`/pose-images/${image}`} alt="" width="52" height="69" />}
+          <span className="sequence-name">{pose}</span>
+        </li>;
+      })}
+    </ol></section>}
+  </>;
+}
+
 function App() {
   const [poses, setPoses] = useState<Pose[]>([]);
   const [logs, setLogs] = useState<PracticeLog[]>([]);
   const [filter, setFilter] = useState("");
+  const [activeLogId, setActiveLogId] = useState<string | null>(null);
   const [draft, setDraft] = useState<PracticeLog | null>(null);
   const [picking, setPicking] = useState<"peak" | "sequence" | null>(null);
   const [library, setLibrary] = useState(false);
@@ -216,11 +265,12 @@ function App() {
     if (draft && !saving) void mutate(() => saveLog({ ...draft, notes: draft.notes.trim() }));
   }
 
+  const activeLog = logs.find((log) => log.id === activeLogId);
   const saved = filter ? logs.filter((log) => log.practice_date === filter) : logs;
   const existing = draft && logs.some((log) => log.id === draft.id);
 
   return <main>
-    {!draft && <nav aria-label="Main navigation" className="row">
+    {!draft && !activeLog && <nav aria-label="Main navigation" className="row">
       <button type="button" aria-pressed={!library} onClick={() => { setLibrary(false); setPreview(null); }}>Practice Log</button>
       <button type="button" aria-pressed={library} onClick={() => setLibrary(true)}>Pose Library</button>
     </nav>}
@@ -271,7 +321,7 @@ function App() {
           }}>Delete practice</button>}
         </fieldset>
       </form>
-    </> : <>
+    </> : activeLog ? <LogDetail log={activeLog} poses={poses} onBack={() => setActiveLogId(null)} onEdit={() => setDraft(activeLog)} /> : <>
       <header><div className="brand">The Forrest Log</div><h1>Practice Log</h1></header>
       <button className="primary" type="button" disabled={!ready} onClick={() => setDraft({
         id: Array.from(crypto.getRandomValues(new Uint8Array(16)), (value) => value.toString(16).padStart(2, "0")).join(""),
@@ -281,19 +331,12 @@ function App() {
       <section aria-labelledby="saved">
         <div className="row spread"><h2 id="saved">Saved practices</h2>{filter && <button type="button" onClick={() => setFilter("")}>All dates</button>}</div>
         {ready && saved.length === 0 && <p>No practices {filter ? "for this date." : "yet."}</p>}
-        {saved.map((log) => <article key={log.id}>
-          <time dateTime={log.practice_date}>{log.practice_date}</time>
-          <h3>{log.details.theme || log.pose_name || "Practice"}</h3>
-          {log.details.theme && log.pose_name && <p>Peak · {log.pose_name}</p>}
-          {log.details.props.length > 0 && <ul className="saved-props row" aria-label="Props">
-            {PROP_ORDER.filter((id) => log.details.props.includes(PROP_LABELS[id])).map((id) => (
-              <li key={id}><PropSvg prop={id} /><span>{PROP_LABELS[id]}</span></li>
-            ))}
-          </ul>}
-          {(log.details.before !== null || log.details.after !== null) && <p>Condition · {log.details.before ?? "—"} → {log.details.after ?? "—"}</p>}
-          {log.notes && <p>{log.notes}</p>}
-          {log.details.sequence.length > 0 && <ol>{log.details.sequence.map((pose, i) => <li key={i}>{pose}</li>)}</ol>}
-          <button type="button" onClick={() => setDraft(log)}>Edit log<span className="sr-only"> {log.details.theme || log.pose_name || log.practice_date}</span></button>
+        {saved.map((log) => <article className="log-row" key={log.id}>
+          <button type="button" onClick={() => setActiveLogId(log.id)}>
+            <time dateTime={log.practice_date}>{dateFormat.format(new Date(log.practice_date))}</time>
+            {log.details.theme && <span>{log.details.theme}</span>}
+            {log.pose_name && <span className="log-peak">Peak · {log.pose_name}</span>}
+          </button>
         </article>)}
       </section>
     </>}

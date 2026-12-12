@@ -107,3 +107,19 @@ button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
   border-color: #934b2f;
   color: #fff8ed;
 }
+
+.log-row { padding: 0; }
+.log-row button { width: 100%; display: grid; gap: .25rem; text-align: left; padding: .8rem .4rem; background: transparent; border-color: transparent; }
+.log-row button:hover { background: #f3e6d4; }
+.log-row time { font: 600 1.65rem "Cormorant Garamond", Georgia, serif; color: inherit; }
+.log-peak { font-style: italic; font-size: .85rem; color: #75523e; }
+.log-detail-header { margin-top: 1rem; }
+.log-detail-header time { font: inherit; color: inherit; }
+.detail-peak img { margin-top: .5rem; }
+.detail-peak p { margin-top: .35rem; }
+.condition-summary { gap: 1.5rem; }
+.detail-stars { color: #a9917f; margin-top: .35rem; }
+.detail-stars [data-filled="true"] { color: #934b2f; }
+.detail-stars svg { display: block; }
+.detail-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+.detail-sequence li { padding-top: .8rem; }
