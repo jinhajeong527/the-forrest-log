@@ -236,6 +236,7 @@ function App() {
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const deleteDialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     Promise.all([fetch("/poses.json").then((response) => {
@@ -326,11 +327,24 @@ function App() {
           </div>
           <button className="primary" type="submit">{saving ? "Saving…" : existing ? "Update practice" : "Save practice"}</button>
           <button type="button" onClick={() => { setDraft(null); setError(""); }}>Cancel</button>
-          {existing && <button type="button" className="quiet" onClick={() => {
-            if (window.confirm("Delete this practice?")) void mutate(() => deleteLog(draft.id));
-          }}>Delete practice</button>}
+          {existing && <button type="button" className="quiet" onClick={() => deleteDialog.current?.showModal()}>Delete practice</button>}
         </fieldset>
       </form>
+      {existing && (
+        <dialog ref={deleteDialog} className="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+          <h2 id="delete-title">Delete practice?</h2>
+          <p id="delete-description">
+            <strong>{draft.details.theme || draft.pose_name || dateFormat.format(new Date(draft.practice_date))}</strong> will be permanently deleted.
+          </p>
+          <form method="dialog" className="row delete-actions">
+            <button type="submit" autoFocus>Cancel</button>
+            <button type="button" className="primary" onClick={() => {
+              deleteDialog.current?.close();
+              void mutate(() => deleteLog(draft.id));
+            }}>Delete</button>
+          </form>
+        </dialog>
+      )}
     </> : activeLog ? <LogDetail log={activeLog} poses={poses} onBack={() => setActiveLogId(null)} onEdit={() => setDraft(activeLog)} /> : <>
       <header><div className="brand">The Forrest Log</div><h1>Practice Log</h1></header>
       <button className="primary" type="button" disabled={!ready} onClick={() => setDraft({

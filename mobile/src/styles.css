@@ -162,3 +162,16 @@ button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
 @container (min-width: 25rem) {
   .sequence-catalog .pose-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.delete-dialog {
+  width: min(calc(100% - 2.5rem), 24rem);
+  padding: 1.2rem;
+  border: 1px solid #af8b6b;
+  border-radius: .65rem;
+  background: #fff8ed;
+  color: #502d1d;
+  box-shadow: 0 12px 36px #502d1d33;
+}
+.delete-dialog::backdrop { background: #34241566; }
+.delete-dialog p { overflow-wrap: anywhere; line-height: 1.45; }
+.delete-actions { justify-content: flex-end; }
