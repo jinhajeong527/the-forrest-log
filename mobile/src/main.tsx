@@ -97,7 +97,7 @@ function PoseCatalog({ poses, title, onBack, onSelect }: {
         </label>
       </div>
       {matches.length === 0 && <p>No poses found.</p>}
-      <ul className="pose-grid">
+      <ul className={onBack ? "pose-grid" : "pose-grid library-grid"}>
         {matches.map((pose) => <li key={pose.name}><button type="button" className="pose" onClick={() => onSelect(pose)}>
           <span className="pose-image">
             {pose.image && <img src={`/pose-images/${pose.image}`} alt="" loading="lazy" />}

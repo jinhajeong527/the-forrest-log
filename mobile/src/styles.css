@@ -205,3 +205,6 @@ button[aria-pressed="true"] { background: #ffe3b7; border-color: #934b2f; }
   font-size: .9rem;
 }
 .mobile-nav button[aria-current="page"] { border-bottom-color: #934b2f; color: #502d1d; font-weight: 600; }
+
+.library-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.library-grid .pose { padding-inline: .35rem; }
