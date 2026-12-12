@@ -93,6 +93,49 @@ function PoseCatalog({ poses, title, onBack, onSelect }: {
   );
 }
 
+function SequenceEditor({ poses, initial, onCancel, onSave }: {
+  poses: Pose[];
+  initial: string[];
+  onCancel: () => void;
+  onSave: (sequence: string[]) => void;
+}) {
+  const [sequence, setSequence] = useState(initial);
+  const byName = new Map(poses.map((pose) => [pose.name, pose]));
+  function move(index: number, offset: number) {
+    setSequence((current) => {
+      const ordered = [...current];
+      [ordered[index], ordered[index + offset]] = [ordered[index + offset], ordered[index]];
+      return ordered;
+    });
+  }
+  return <div className="sequence-editor">
+    <div className="sequence-catalog">
+      <PoseCatalog poses={poses} title="Build Sequence" onBack={onCancel}
+        onSelect={(pose) => setSequence((current) => [...current, pose.name])} />
+    </div>
+    <section className="sequence-tray" aria-label="Selected poses">
+      <h2>Sequence ({sequence.length})</h2>
+      {sequence.length === 0 && <p>Choose a card to add a pose.</p>}
+      {sequence.length > 0 && <ol className="sequence-cards">
+        {sequence.map((name, index) => {
+          const image = byName.get(name)?.image;
+          return <li key={index}>
+            <span className="sequence-number">{index + 1}</span>
+            {image && <img src={`/pose-images/${image}`} alt="" width="52" height="69" />}
+            <span className="sequence-name">{name}</span>
+            <div className="row">
+              <button type="button" aria-label={`Move ${name} earlier`} disabled={index === 0} onClick={() => move(index, -1)}>‹</button>
+              <button type="button" aria-label={`Move ${name} later`} disabled={index === sequence.length - 1} onClick={() => move(index, 1)}>›</button>
+              <button type="button" aria-label={`Remove ${name}`} onClick={() => setSequence((current) => current.filter((_, i) => i !== index))}>×</button>
+            </div>
+          </li>;
+        })}
+      </ol>}
+      <button type="button" className="primary" onClick={() => onSave(sequence)}>Save Sequence</button>
+    </section>
+  </div>;
+}
+
 function App() {
   const [poses, setPoses] = useState<Pose[]>([]);
   const [logs, setLogs] = useState<PracticeLog[]>([]);
@@ -143,12 +186,6 @@ function App() {
     if (draft && !saving) void mutate(() => saveLog({ ...draft, notes: draft.notes.trim() }));
   }
 
-  function reorder(sequence: string[], index: number, offset: number) {
-    const ordered = [...sequence];
-    [ordered[index], ordered[index + offset]] = [ordered[index + offset], ordered[index]];
-    changeDetails({ sequence: ordered });
-  }
-
   const saved = filter ? logs.filter((log) => log.practice_date === filter) : logs;
   const existing = draft && logs.some((log) => log.id === draft.id);
 
@@ -158,11 +195,12 @@ function App() {
       <button type="button" aria-pressed={library} onClick={() => setLibrary(true)}>Pose Library</button>
     </nav>}
     {error && <p role="alert">{error}</p>}
-    {picking ? <PoseCatalog poses={poses} title={picking === "peak" ? "Choose a peak pose" : "Add a sequence pose"} onBack={() => setPicking(null)} onSelect={(pose) => {
-      if (picking === "peak") changeDraft({ pose_name: pose.name });
-      else if (draft) changeDetails({ sequence: [...draft.details.sequence, pose.name] });
-      setPicking(null);
-    }} /> : library ? preview ? <>
+    {picking === "sequence" && draft ? <SequenceEditor poses={poses} initial={draft.details.sequence}
+      onCancel={() => setPicking(null)} onSave={(sequence) => { changeDetails({ sequence }); setPicking(null); }} />
+      : picking === "peak" ? <PoseCatalog poses={poses} title="Choose a peak pose" onBack={() => setPicking(null)} onSelect={(pose) => {
+        changeDraft({ pose_name: pose.name });
+        setPicking(null);
+      }} /> : library ? preview ? <>
       <button type="button" className="quiet" onClick={() => setPreview(null)}>Back to library</button>
       <h1>{preview.name}</h1>
       {preview.image && <img className="preview" src={`/pose-images/${preview.image}`} alt={preview.name} />}
@@ -191,16 +229,10 @@ function App() {
           ))}
           <label className="field">Notes<textarea rows={3} value={draft.notes} onChange={(event) => changeDraft({ notes: event.target.value })} /></label>
           <div className="field"><span>Practice Sequence</span>
-            {draft.details.sequence.length > 0 && <ol className="sequence">
-              {draft.details.sequence.map((pose, index, sequence) => <li key={index}>
-                <span>{pose}</span><div className="row">
-                  <button type="button" aria-label={`Move ${pose} up`} disabled={index === 0} onClick={() => reorder(sequence, index, -1)}>↑</button>
-                  <button type="button" aria-label={`Move ${pose} down`} disabled={index === sequence.length - 1} onClick={() => reorder(sequence, index, 1)}>↓</button>
-                  <button type="button" aria-label={`Remove ${pose}`} onClick={() => changeDetails({ sequence: sequence.filter((_, i) => i !== index) })}>×</button>
-                </div>
-              </li>)}
-            </ol>}
-            <button type="button" onClick={() => setPicking("sequence")}>Add sequence pose</button>
+            <button type="button" className="sequence-trigger" onClick={() => setPicking("sequence")}>
+              <strong>{draft.details.sequence.length ? "Edit sequence" : "Add poses"}</strong>
+              <span>{draft.details.sequence.length ? `${draft.details.sequence.length} poses` : "Record the poses you practiced, in order"}</span>
+            </button>
           </div>
           <button className="primary" type="submit">{saving ? "Saving…" : existing ? "Update practice" : "Save practice"}</button>
           <button type="button" onClick={() => { setDraft(null); setError(""); }}>Cancel</button>
