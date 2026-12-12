@@ -278,7 +278,7 @@ function App() {
 
   const activeLog = logs.find((log) => log.id === activeLogId);
   const saved = filter ? logs.filter((log) => log.practice_date === filter) : logs;
-  const existing = draft && logs.some((log) => log.id === draft.id);
+  const existing = draft && logs.find((log) => log.id === draft.id);
 
   return <main>
     {!draft && !activeLog && <nav aria-label="Main navigation" className="row">
@@ -334,7 +334,8 @@ function App() {
         <dialog ref={deleteDialog} className="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
           <h2 id="delete-title">Delete practice?</h2>
           <p id="delete-description">
-            <strong>{draft.details.theme || draft.pose_name || dateFormat.format(new Date(draft.practice_date))}</strong> will be permanently deleted.
+            The practice log for <strong>{dateFormat.format(new Date(existing.practice_date))}</strong>
+            {existing.details.theme.trim() && <> · <strong>{existing.details.theme.trim()}</strong></>} will be permanently deleted.
           </p>
           <form method="dialog" className="row delete-actions">
             <button type="submit" autoFocus>Cancel</button>
